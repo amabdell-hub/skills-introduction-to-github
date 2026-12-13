@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f8">
+    <title>Meridian — Research intelligence studio</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #172a32;
+        --muted: #718087;
+        --line: #e5eaec;
+        --paper: #fff;
+        --canvas: #f5f7f8;
+        --teal: #167c72;
+        --teal-dark: #10665e;
+        --teal-pale: #e8f4f1;
+        --gold: #a76b1d;
+        --gold-pale: #fbf2e5;
+        --blue: #4775a4;
+        --blue-pale: #edf3fa;
+        --shadow: 0 10px 32px rgb(26 47 54 / 5%);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--ink);
+        font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      button, input, select, textarea { font: inherit; }
+      button { cursor: pointer; }
+
+      .app { min-height: 100vh; }
+
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 3;
+        display: flex;
+        width: 248px;
+        flex-direction: column;
+        padding: 27px 16px 18px;
+        border-right: 1px solid var(--line);
+        background: var(--paper);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin: 0 8px 36px;
+        color: var(--ink);
+        font-size: 16px;
+        font-weight: 720;
+        letter-spacing: -.4px;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border-radius: 11px;
+        background: var(--teal);
+        color: white;
+      }
+
+      .brand-mark svg { width: 20px; height: 20px; }
+      .brand small { display: block; color: var(--muted); font-size: 10px; font-weight: 500; letter-spacing: .3px; }
+
+      .nav-label {
+        margin: 0 10px 9px;
+        color: #9aa5a9;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1.15px;
+        text-transform: uppercase;
+      }
+
+      .nav { display: grid; gap: 5px; }
+
+      .nav button {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 10px 11px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #5d6e74;
+        text-align: left;
+      }
+
+      .nav button:hover { background: #f5f8f8; color: var(--ink); }
+      .nav button.active { background: var(--teal-pale); color: var(--teal-dark); font-weight: 650; }
+      .nav svg { width: 17px; height: 17px; flex: 0 0 auto; }
+      .nav .count { margin-left: auto; color: #8a979a; font-size: 11px; }
+
+      .workspace-card {
+        margin-top: auto;
+        padding: 13px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fbfcfc;
+      }
+
+      .workspace-card strong { display: block; margin-bottom: 4px; font-size: 12px; }
+      .workspace-card p { margin: 0 0 12px; color: var(--muted); font-size: 11px; }
+      .workspace-card button { padding: 0; border: 0; background: none; color: var(--teal); font-size: 11px; font-weight: 650; }
+
+      .profile {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 17px 4px 0;
+        padding-top: 15px;
+        border-top: 1px solid var(--line);
+      }
+
+      .avatar {
+        display: grid;
+        width: 32px;
+        height: 32px;
+        flex: 0 0 auto;
+        place-items: center;
+        border-radius: 50%;
+        background: #e9e2d5;
+        color: #655641;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .profile strong { display: block; font-size: 11px; }
+      .profile span { color: var(--muted); font-size: 10px; }
+
+      .main { min-height: 100vh; margin-left: 248px; }
+
+      .topbar {
+        display: flex;
+        min-height: 66px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 0 38px;
+        border-bottom: 1px solid var(--line);
+        background: rgb(255 255 255 / 90%);
+      }
+
+      .crumb { color: var(--muted); font-size: 12px; }
+      .crumb strong { color: var(--ink); font-weight: 600; }
+      .top-actions { display: flex; align-items: center; gap: 12px; }
+      .status { display: inline-flex; align-items: center; gap: 7px; color: #5c706e; font-size: 11px; }
+      .status::before { width: 7px; height: 7px; border-radius: 50%; background: #54a88d; content: ""; }
+
+      .button {
+        display: inline-flex;
+        min-height: 36px;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 0 13px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: white;
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .button:hover { border-color: #c6d3d4; background: #fafcfc; }
+      .button.primary { border-color: var(--teal); background: var(--teal); color: white; }
+      .button.primary:hover { border-color: var(--teal-dark); background: var(--teal-dark); }
+      .button svg { width: 15px; height: 15px; }
+
+      .content { width: min(1120px, 100%); margin: 0 auto; padding: 34px 38px 48px; }
+      .view[hidden] { display: none; }
+
+      .welcome {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 25px;
+      }
+
+      .eyebrow { margin: 0 0 7px; color: var(--teal); font-size: 10px; font-weight: 750; letter-spacing: 1.15px; text-transform: uppercase; }
+      h1 { margin: 0; font-size: clamp(24px, 3vw, 29px); font-weight: 680; letter-spacing: -.9px; line-height: 1.2; }
+      .subheading { max-width: 650px; margin: 9px 0 0; color: var(--muted); font-size: 13px; }
+
+      .demo-note {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 17px;
+        padding: 5px 9px;
+        border: 1px solid #e6decb;
+        border-radius: 20px;
+        background: #fbf8f1;
+        color: #806b43;
+        font-size: 10px;
+        font-weight: 600;
+      }
+
+      .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 23px 0; }
+      .stat, .panel, .metric-card { border: 1px solid var(--line); border-radius: 10px; background: var(--paper); box-shadow: var(--shadow); }
+      .stat { min-height: 112px; padding: 16px 17px; }
+      .stat-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 11px; }
+      .stat-icon { display: grid; width: 29px; height: 29px; place-items: center; border-radius: 8px; background: var(--teal-pale); color: var(--teal); }
+      .stat-icon.gold { background: var(--gold-pale); color: var(--gold); }
+      .stat-icon.blue { background: var(--blue-pale); color: var(--blue); }
+      .stat-icon svg { width: 15px; height: 15px; }
+      .stat-value { display: flex; align-items: baseline; gap: 8px; margin-top: 9px; font-size: 25px; font-weight: 680; letter-spacing: -.7px; }
+      .stat-delta { color: #46856f; font-size: 10px; font-weight: 600; letter-spacing: 0; }
+      .stat-foot { margin-top: 1px; color: #8b969a; font-size: 10px; }
+
+      .section-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, .9fr); gap: 16px; }
+      .panel { overflow: hidden; }
+      .panel-head { display: flex; min-height: 61px; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 17px; border-bottom: 1px solid var(--line); }
+      .panel-head h2 { margin: 0; font-size: 13px; font-weight: 670; }
+      .panel-head p { margin: 3px 0 0; color: var(--muted); font-size: 10px; }
+      .text-button { padding: 5px 0; border: 0; background: none; color: var(--teal); font-size: 11px; font-weight: 650; white-space: nowrap; }
+
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; text-align: left; }
+      th { padding: 10px 16px; background: #fbfcfc; color: #8c989b; font-size: 9px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
+      td { padding: 13px 16px; border-top: 1px solid #f0f2f3; color: #53636a; font-size: 11px; white-space: nowrap; }
+      td:first-child { color: var(--ink); font-weight: 620; }
+      .study-name { display: flex; align-items: center; gap: 9px; }
+      .study-mark { display: grid; width: 27px; height: 27px; place-items: center; border-radius: 7px; background: var(--blue-pale); color: var(--blue); font-size: 9px; font-weight: 750; }
+      .study-mark.teal { background: var(--teal-pale); color: var(--teal); }
+      .study-mark.gold { background: var(--gold-pale); color: var(--gold); }
+      .study-name small { display: block; margin-top: 1px; color: #8a969a; font-size: 9px; font-weight: 450; }
+      .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 20px; background: var(--teal-pale); color: #30796d; font-size: 9px; font-weight: 650; }
+      .badge::before { width: 5px; height: 5px; border-radius: 50%; background: currentColor; content: ""; }
+      .badge.gold { background: var(--gold-pale); color: #9c6e2d; }
+      .badge.blue { background: var(--blue-pale); color: #57799c; }
+      .badge.gray { background: #f0f2f3; color: #77848a; }
+
+      .assistant-panel { display: flex; min-height: 100%; flex-direction: column; }
+      .assistant-title { display: flex; align-items: center; gap: 10px; }
+      .assistant-orb { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; background: linear-gradient(140deg, #287f75, #67a995); color: white; }
+      .assistant-orb svg { width: 16px; height: 16px; }
+      .assistant-body { display: flex; flex: 1; flex-direction: column; padding: 15px; }
+      .assistant-intro { margin: 0 0 13px; color: var(--muted); font-size: 11px; }
+      .prompt-list { display: grid; gap: 7px; }
+      .prompt-chip { padding: 9px 10px; border: 1px solid var(--line); border-radius: 7px; background: white; color: #53646a; font-size: 10px; text-align: left; }
+      .prompt-chip:hover { border-color: #aed1c9; background: #f8fbfa; color: var(--teal-dark); }
+      .assistant-foot { margin-top: auto; padding-top: 14px; color: #98a2a5; font-size: 9px; }
+
+      .activity { display: grid; gap: 0; padding: 4px 17px 9px; }
+      .activity-item { display: flex; gap: 10px; padding: 11px 0; border-bottom: 1px solid #f0f2f3; }
+      .activity-item:last-child { border-bottom: 0; }
+      .activity-dot { width: 7px; height: 7px; flex: 0 0 auto; margin-top: 5px; border-radius: 50%; background: #7aafa1; }
+      .activity-item p { margin: 0; color: #53636a; font-size: 10px; }
+      .activity-item strong { color: var(--ink); font-weight: 620; }
+      .activity-item time { display: block; margin-top: 3px; color: #9aa4a7; font-size: 9px; }
+      .overview-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+
+      .page-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 23px 0 14px; }
+      .search { position: relative; width: min(280px, 100%); }
+      .search svg { position: absolute; top: 10px; left: 10px; width: 15px; height: 15px; color: #9aa4a7; }
+      .search input { width: 100%; height: 36px; padding: 0 11px 0 33px; border: 1px solid var(--line); border-radius: 7px; outline: 0; background: white; color: var(--ink); font-size: 11px; }
+      .search input:focus, input:focus, textarea:focus, select:focus { border-color: #88b9af; box-shadow: 0 0 0 3px rgb(22 124 114 / 9%); outline: none; }
+      .empty-row { padding: 23px; color: var(--muted); text-align: center; }
+
+      .playground { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(250px, .75fr); gap: 16px; margin-top: 22px; }
+      .playground-main { display: flex; min-height: 470px; flex-direction: column; }
+      .model-select { max-width: 200px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: white; color: var(--ink); font-size: 10px; }
+      .chat-stream { display: grid; flex: 1; align-content: start; gap: 14px; padding: 18px; }
+      .chat-message { max-width: 90%; padding: 11px 13px; border-radius: 9px; background: #f2f6f5; color: #43565b; font-size: 11px; }
+      .chat-message.user { justify-self: end; background: var(--teal); color: white; }
+      .chat-message small { display: block; margin-bottom: 5px; opacity: .7; font-size: 9px; font-weight: 650; }
+      .chat-message p { margin: 0; white-space: pre-wrap; }
+      .chat-compose { padding: 12px; border-top: 1px solid var(--line); }
+      .chat-compose textarea { display: block; width: 100%; min-height: 74px; resize: vertical; padding: 10px; border: 1px solid var(--line); border-radius: 7px; outline: 0; color: var(--ink); font-size: 11px; }
+      .compose-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 9px; }
+      .compose-row span { color: #96a0a3; font-size: 9px; }
+      .settings { padding: 17px; }
+      .settings h3 { margin: 0 0 15px; font-size: 12px; }
+      .field { display: grid; gap: 6px; margin-bottom: 15px; }
+      .field label { color: #53646a; font-size: 10px; font-weight: 650; }
+      .field select, .field input[type="text"], .field input[type="date"] { width: 100%; height: 34px; padding: 0 9px; border: 1px solid var(--line); border-radius: 6px; background: white; color: var(--ink); font-size: 10px; }
+      .field input[type="range"] { width: 100%; accent-color: var(--teal); }
+      .range-labels { display: flex; justify-content: space-between; color: #98a2a5; font-size: 9px; }
+      .setting-note { margin: 16px 0 0; padding: 10px; border-radius: 7px; background: #f8f6f0; color: #806b43; font-size: 9px; }
+
+      .evidence-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin-top: 20px; }
+      .evidence-card { padding: 15px; border: 1px solid var(--line); border-radius: 9px; background: white; box-shadow: var(--shadow); }
+      .evidence-card .source-type { color: var(--teal); font-size: 9px; font-weight: 750; letter-spacing: .7px; text-transform: uppercase; }
+      .evidence-card h3 { margin: 8px 0 5px; font-size: 12px; line-height: 1.45; }
+      .evidence-card p { margin: 0; color: var(--muted); font-size: 10px; }
+      .evidence-meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; padding-top: 10px; border-top: 1px solid #f0f2f3; color: #8b969a; font-size: 9px; }
+      .evidence-meta a { color: var(--teal); font-weight: 650; text-decoration: none; }
+      .evidence-meta a:hover { text-decoration: underline; }
+
+      .milestones { display: grid; gap: 0; padding: 4px 17px; }
+      .milestone { display: grid; grid-template-columns: 68px minmax(0, 1fr) auto; align-items: center; gap: 11px; padding: 15px 0; border-bottom: 1px solid #f0f2f3; }
+      .milestone:last-child { border-bottom: 0; }
+      .milestone-date { color: var(--muted); font-size: 10px; }
+      .milestone strong { display: block; font-size: 11px; }
+      .milestone small { display: block; margin-top: 3px; color: #899599; font-size: 9px; }
+      .milestone-tag { padding: 4px 7px; border-radius: 20px; background: var(--blue-pale); color: #57799c; font-size: 9px; white-space: nowrap; }
+      .reg-note { display: flex; gap: 11px; margin-top: 15px; padding: 13px; border: 1px solid #eee4cf; border-radius: 9px; background: #fcf9f2; color: #806b43; font-size: 10px; }
+      .reg-note strong { display: block; margin-bottom: 2px; color: #6f5c39; }
+      .reg-note p { margin: 0; }
+
+      .modal-backdrop { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 18px; background: rgb(19 36 42 / 42%); }
+      .modal-backdrop[hidden] { display: none; }
+      .modal { width: min(450px, 100%); padding: 21px; border: 1px solid var(--line); border-radius: 12px; background: white; box-shadow: 0 24px 80px rgb(0 0 0 / 18%); }
+      .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 18px; }
+      .modal-head h2 { margin: 0; font-size: 17px; letter-spacing: -.4px; }
+      .modal-head p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+      .close-button { width: 28px; height: 28px; border: 0; border-radius: 6px; background: #f4f6f6; color: var(--muted); font-size: 17px; }
+      .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+
+      .notice { margin-top: 20px; color: #98a2a5; font-size: 9px; text-align: center; }
+
+      @media (max-width: 1020px) {
+        .sidebar { width: 215px; }
+        .main { margin-left: 215px; }
+        .topbar { padding-right: 24px; padding-left: 24px; }
+        .content { padding-right: 24px; padding-left: 24px; }
+        .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .section-grid { grid-template-columns: minmax(0, 1.4fr) minmax(230px, .9fr); }
+      }
+
+      @media (max-width: 760px) {
+        .sidebar { position: static; width: auto; padding: 13px 15px 10px; border-right: 0; border-bottom: 1px solid var(--line); }
+        .brand { margin: 0 0 12px; }
+        .nav-label, .workspace-card, .profile { display: none; }
+        .nav { display: flex; overflow-x: auto; gap: 5px; padding-bottom: 2px; }
+        .nav button { width: auto; flex: 0 0 auto; gap: 7px; padding: 8px 10px; font-size: 11px; }
+        .nav svg { width: 15px; height: 15px; }
+        .nav .count { display: none; }
+        .main { margin-left: 0; }
+        .topbar { min-height: 55px; padding: 0 17px; }
+        .content { padding: 25px 17px 35px; }
+        .section-grid, .playground { grid-template-columns: 1fr; }
+        .overview-bottom { grid-template-columns: 1fr; }
+        .assistant-panel { min-height: 290px; }
+        .playground-main { min-height: 400px; }
+      }
+
+      @media (max-width: 480px) {
+        .top-actions .status { display: none; }
+        .welcome { display: block; }
+        .welcome > .button { margin-top: 14px; }
+        .stats { gap: 9px; }
+        .stat { min-height: 103px; padding: 12px; }
+        .stat-value { font-size: 22px; }
+        .stat-top { font-size: 10px; }
+        .evidence-grid { grid-template-columns: 1fr; }
+        .page-toolbar { align-items: stretch; flex-direction: column; }
+        .search { width: 100%; }
+        .milestone { grid-template-columns: 51px minmax(0, 1fr); }
+        .milestone-tag { grid-column: 2; justify-self: start; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" aria-label="Main navigation">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="3.1" fill="currentColor"/></svg>
+          </span>
+          <span>meridian<small>RESEARCH INTELLIGENCE</small></span>
+        </div>
+        <p class="nav-label">Workspace</p>
+        <nav class="nav" aria-label="Workspace sections">
+          <button class="active" type="button" data-view="overview" aria-current="page"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>Overview</button>
+          <button type="button" data-view="studies"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3.5h7l4 4v13H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3.5v5h5M8.5 13h7M8.5 16.5h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Studies<span class="count" id="study-count">04</span></button>
+          <button type="button" data-view="playground"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.2 2.2m7.6 7.6L18 18m0-12-2.2 2.2m-7.6 7.6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/></svg>Model playground</button>
+        </nav>
+        <p class="nav-label" style="margin-top:27px">Knowledge</p>
+        <nav class="nav" aria-label="Knowledge sections">
+          <button type="button" data-view="evidence"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 5.5a2 2 0 0 1 2-2h13v16h-13a2 2 0 0 1-2-2v-12Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M4.5 17.5a2 2 0 0 1 2-2h13M8.5 8h7M8.5 11h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Evidence library<span class="count">24</span></button>
+          <button type="button" data-view="regulatory"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 20 7v5.3c0 4.3-3.1 7-8 8.7-4.9-1.7-8-4.4-8-8.7V7l8-3.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m8.5 12 2.2 2.2 4.8-4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Regulatory tracker</button>
+        </nav>
+        <div class="workspace-card">
+          <strong>Research workspace</strong>
+          <p>Evidence-led tools for your team. Sample data is shown.</p>
+          <button type="button" data-view="evidence">Explore the library →</button>
+        </div>
+        <div class="profile">
+          <span class="avatar" aria-hidden="true">RC</span>
+          <span><strong>Research team</strong><span>Clinical operations</span></span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="crumb">Workspace <span aria-hidden="true">/</span> <strong id="breadcrumb">Overview</strong></div>
+          <div class="top-actions">
+            <span class="status">All systems operational</span>
+            <button class="button primary" type="button" data-open-modal><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>New study</button>
+          </div>
+        </header>
+
+        <div class="content">
+          <section class="view" id="view-overview" aria-labelledby="page-title">
+            <div class="welcome">
+              <div>
+                <p class="eyebrow">Monday, 14 October 2024</p>
+                <h1 id="page-title">Research, in context.</h1>
+                <p class="subheading">A shared workspace to move clinical research forward with traceable evidence and regulatory context.</p>
+                <span class="demo-note"><span aria-hidden="true">✦</span> Prototype · sample workspace data</span>
+              </div>
+              <button class="button" type="button" data-view="playground"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.2 2.2m7.6 7.6L18 18m0-12-2.2 2.2m-7.6 7.6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/></svg>Open model playground</button>
+            </div>
+
+            <div class="stats" aria-label="Workspace summary">
+                <article class="stat"><div class="stat-top"><span>Active studies</span><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3.5h7l4 4v13H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3.5v5h5M8.5 13h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span></div><div class="stat-value" id="active-study-value">04 <span class="stat-delta">+2 this month</span></div><div class="stat-foot">Across 4 therapeutic areas</div></article>
+              <article class="stat"><div class="stat-top"><span>Evidence sources</span><span class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 5.5a2 2 0 0 1 2-2h13v16h-13a2 2 0 0 1-2-2v-12Z" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 8h7M8.5 11h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span></div><div class="stat-value">1,284 <span class="stat-delta">+86 this week</span></div><div class="stat-foot">Indexed with source attribution</div></article>
+              <article class="stat"><div class="stat-top"><span>Regulatory milestones</span><span class="stat-icon gold"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 20 7v5.3c0 4.3-3.1 7-8 8.7-4.9-1.7-8-4.4-8-8.7V7l8-3.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m8.5 12 2.2 2.2 4.8-4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="stat-value">06 <span class="stat-delta" style="color:#a76b1d">2 upcoming</span></div><div class="stat-foot">Next milestone in 5 days</div></article>
+              <article class="stat"><div class="stat-top"><span>Team reviews</span><span class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 19.5v-1a5.5 5.5 0 0 1 11 0v1M16 5.5a3 3 0 0 1 0 5.8m1 3.2a5 5 0 0 1 3.5 4.8v.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span></div><div class="stat-value">12 <span class="stat-delta">4 awaiting you</span></div><div class="stat-foot">Across your research team</div></article>
+            </div>
+
+            <div class="section-grid">
+              <section class="panel">
+                <div class="panel-head"><div><h2>Study portfolio</h2><p>Current work across your research programs</p></div><button class="text-button" type="button" data-view="studies">View all studies →</button></div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>Study</th><th>Phase</th><th>Status</th><th>Next milestone</th></tr></thead>
+                    <tbody id="overview-studies">
+                      <tr><td><span class="study-name"><span class="study-mark">ON</span><span>ONWARD-2<small>Oncology · Phase II</small></span></span></td><td>Phase II</td><td><span class="badge">Recruiting</span></td><td>Site activation · Oct 19</td></tr>
+                      <tr><td><span class="study-name"><span class="study-mark teal">IM</span><span>IMPACT-CV<small>Cardiology · Phase III</small></span></span></td><td>Phase III</td><td><span class="badge blue">In review</span></td><td>Protocol review · Oct 21</td></tr>
+                      <tr><td><span class="study-name"><span class="study-mark gold">NR</span><span>NOVA-REAL<small>Neurology · Observational</small></span></span></td><td>Real-world</td><td><span class="badge gold">Planning</span></td><td>Evidence synthesis · Oct 25</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+              <section class="panel assistant-panel">
+                <div class="panel-head"><div class="assistant-title"><span class="assistant-orb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.2 2.2m7.6 7.6L18 18m0-12-2.2 2.2m-7.6 7.6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/></svg></span><div><h2>Research copilot</h2><p>Demo mode · no model connected</p></div></div></div>
+                <div class="assistant-body">
+                  <p class="assistant-intro">What would you like to explore? Start with a suggested prompt.</p>
+                  <div class="prompt-list">
+                    <button class="prompt-chip" type="button" data-prompt="Summarize the latest protocol review comments for ONWARD-2">Summarize protocol review comments</button>
+                    <button class="prompt-chip" type="button" data-prompt="Compare the reporting requirements for these two study designs">Compare study reporting requirements</button>
+                    <button class="prompt-chip" type="button" data-prompt="Find evidence gaps in the current literature review">Find evidence gaps in a literature review</button>
+                  </div>
+                  <div class="assistant-foot">Responses are drafts for research support and require human review.</div>
+                </div>
+              </section>
+            </div>
+
+            <div class="overview-bottom">
+              <section class="panel">
+                <div class="panel-head"><div><h2>Upcoming milestones</h2><p>Next 14 days</p></div><button class="text-button" type="button" data-view="regulatory">Open tracker →</button></div>
+                <div class="milestones">
+                  <div class="milestone"><span class="milestone-date">Oct 19</span><span><strong>ONWARD-2 · Site activation</strong><small>Operational milestone · Oncology</small></span><span class="milestone-tag">In 5 days</span></div>
+                  <div class="milestone"><span class="milestone-date">Oct 21</span><span><strong>IMPACT-CV · Protocol review</strong><small>Internal review · Cardiology</small></span><span class="milestone-tag">In 7 days</span></div>
+                </div>
+              </section>
+              <section class="panel">
+                <div class="panel-head"><div><h2>Recent activity</h2><p>Across your workspace</p></div></div>
+                <div class="activity">
+                  <div class="activity-item"><span class="activity-dot"></span><p><strong>Evidence brief updated</strong> for NOVA-REAL<time>Today at 10:42 AM · Maya Chen</time></p></div>
+                  <div class="activity-item"><span class="activity-dot" style="background:#91a9c1"></span><p><strong>Protocol comments resolved</strong> in IMPACT-CV<time>Yesterday at 4:18 PM · Alex Rivera</time></p></div>
+                </div>
+              </section>
+            </div>
+            <p class="notice">Meridian is a research workflow prototype. Sample content is illustrative; do not enter identifiable patient data.</p>
+          </section>
+
+          <section class="view" id="view-studies" aria-labelledby="studies-title" hidden>
+            <p class="eyebrow">Research operations</p>
+            <h1 id="studies-title">Study portfolio</h1>
+            <p class="subheading">Organize study context, teams, and upcoming work in one place.</p>
+            <div class="page-toolbar">
+              <label class="search"><svg viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="study-search" type="search" placeholder="Search studies…" aria-label="Search studies"></label>
+              <button class="button primary" type="button" data-open-modal>+ Add study</button>
+            </div>
+            <section class="panel">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Study</th><th>Therapeutic area</th><th>Phase</th><th>Status</th><th>Next milestone</th></tr></thead>
+                  <tbody id="studies-table">
+                    <tr><td><span class="study-name"><span class="study-mark">ON</span><span>ONWARD-2<small>Updated Oct 12 · Maya Chen</small></span></span></td><td>Oncology</td><td>Phase II</td><td><span class="badge">Recruiting</span></td><td>Site activation · Oct 19</td></tr>
+                    <tr><td><span class="study-name"><span class="study-mark teal">IM</span><span>IMPACT-CV<small>Updated Oct 11 · Alex Rivera</small></span></span></td><td>Cardiology</td><td>Phase III</td><td><span class="badge blue">In review</span></td><td>Protocol review · Oct 21</td></tr>
+                    <tr><td><span class="study-name"><span class="study-mark gold">NR</span><span>NOVA-REAL<small>Updated Oct 10 · Maya Chen</small></span></span></td><td>Neurology</td><td>Real-world</td><td><span class="badge gold">Planning</span></td><td>Evidence synthesis · Oct 25</td></tr>
+                    <tr><td><span class="study-name"><span class="study-mark teal">BR</span><span>BRIDGE-01<small>Updated Oct 08 · Sam Patel</small></span></span></td><td>Immunology</td><td>Phase I</td><td><span class="badge gray">Setup</span></td><td>Investigator meeting · Oct 30</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            <p class="notice">Study information shown here is fictional example content for this prototype.</p>
+          </section>
+
+          <section class="view" id="view-playground" aria-labelledby="playground-title" hidden>
+            <p class="eyebrow">AI-assisted research</p>
+            <h1 id="playground-title">Model playground</h1>
+            <p class="subheading">Explore research questions with configurable prompts and evidence-aware workflows.</p>
+            <div class="playground">
+              <section class="panel playground-main">
+                <div class="panel-head"><div><h2>Research session</h2><p>ONWARD-2 · Protocol development</p></div><select class="model-select" aria-label="Choose model"><option>Meridian Research · Demo</option><option>Evidence summarizer · Demo</option><option>Regulatory reviewer · Demo</option></select></div>
+                <div class="chat-stream" id="chat-stream" aria-live="polite">
+                  <div class="chat-message"><small>MERIDIAN COPILOT · DEMO</small><p>Welcome to your research workspace. Ask a question about study planning, evidence synthesis, or regulatory considerations. This prototype returns sample responses only.</p></div>
+                </div>
+                <form class="chat-compose" id="prompt-form">
+                  <textarea id="prompt-input" aria-label="Research prompt" placeholder="Ask a research question… (do not include identifiable patient information)"></textarea>
+                  <div class="compose-row"><span>Demo mode · No external model is connected</span><button class="button primary" type="submit">Run prompt <span aria-hidden="true">↗</span></button></div>
+                </form>
+              </section>
+              <aside class="panel">
+                <div class="panel-head"><div><h2>Session settings</h2><p>Configure this demo session</p></div></div>
+                <div class="settings">
+                  <h3>Prompt configuration</h3>
+                  <div class="field"><label for="study-context">Study context</label><select id="study-context"><option>ONWARD-2 · Oncology</option><option>IMPACT-CV · Cardiology</option><option>NOVA-REAL · Neurology</option><option>No study context</option></select></div>
+                  <div class="field"><label for="response-style">Response style</label><select id="response-style"><option>Evidence summary</option><option>Structured analysis</option><option>Plain language</option></select></div>
+                  <div class="field"><label for="temperature">Creativity · <span id="temperature-value">0.3</span></label><input id="temperature" type="range" min="0" max="10" value="3"><div class="range-labels"><span>Precise</span><span>Exploratory</span></div></div>
+                  <div class="field"><label for="sources">Source scope</label><select id="sources"><option>Selected workspace sources</option><option>Evidence library</option><option>No sources selected</option></select></div>
+                  <p class="setting-note">AI-generated text can be inaccurate or incomplete. Verify outputs against primary sources and qualified reviewers.</p>
+                </div>
+              </aside>
+            </div>
+            <p class="notice">No real model API or external service is connected. Do not enter sensitive, personal, or identifiable health information.</p>
+          </section>
+
+          <section class="view" id="view-evidence" aria-labelledby="evidence-title" hidden>
+            <p class="eyebrow">Knowledge management</p>
+            <h1 id="evidence-title">Evidence library</h1>
+            <p class="subheading">A curated workspace for source material, literature reviews, and research briefs.</p>
+            <div class="page-toolbar"><label class="search"><svg viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="evidence-search" type="search" placeholder="Search evidence…" aria-label="Search evidence"></label><button class="button" type="button" id="source-filter">All source types ▾</button></div>
+            <div class="evidence-grid" id="evidence-grid">
+              <article class="evidence-card"><span class="source-type">Guidance · FDA</span><h3>Considerations for the Design and Conduct of Externally Controlled Trials</h3><p>Draft guidance · Methods for evaluating medical products using external control arms.</p><div class="evidence-meta"><span>Updated May 2023 · Regulatory science</span><a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/considerations-design-and-conduct-externally-controlled-trials" target="_blank" rel="noreferrer">View source ↗</a></div></article>
+              <article class="evidence-card"><span class="source-type">Framework · ICH</span><h3>ICH E6(R3) Good Clinical Practice</h3><p>Principles and annexes supporting quality by design and fit-for-purpose approaches.</p><div class="evidence-meta"><span>Final guideline · Clinical trials</span><a href="https://www.ich.org/page/efficacy-guidelines" target="_blank" rel="noreferrer">View source ↗</a></div></article>
+              <article class="evidence-card"><span class="source-type">Guidance · FDA</span><h3>Real-World Data: Assessing Electronic Health Records and Medical Claims Data</h3><p>Guidance on data relevance and reliability for regulatory decision-making.</p><div class="evidence-meta"><span>Guidance · Real-world evidence</span><a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/real-world-data-assessing-electronic-health-records-and-medical-claims-data-support-regulatory" target="_blank" rel="noreferrer">View source ↗</a></div></article>
+              <article class="evidence-card"><span class="source-type">Standard · CONSORT</span><h3>CONSORT 2010 Statement: Updated Guidelines for Reporting Parallel Group Randomised Trials</h3><p>Reporting recommendations to improve transparency in randomized trial publications.</p><div class="evidence-meta"><span>Reporting standard · Study design</span><a href="https://www.consort-statement.org/" target="_blank" rel="noreferrer">View source ↗</a></div></article>
+            </div>
+            <p class="notice">Links open public source pages. Check source versions and applicability before relying on any guidance.</p>
+          </section>
+
+          <section class="view" id="view-regulatory" aria-labelledby="regulatory-title" hidden>
+            <p class="eyebrow">Research governance</p>
+            <h1 id="regulatory-title">Regulatory tracker</h1>
+            <p class="subheading">Track review checkpoints and keep regulatory context connected to your study work.</p>
+            <div class="page-toolbar"><span class="badge blue">6 tracked milestones</span><button class="button" type="button" data-view="evidence">Browse guidance sources →</button></div>
+            <section class="panel">
+              <div class="panel-head"><div><h2>Upcoming checkpoints</h2><p>Illustrative timeline · Confirm deadlines with your regulatory team</p></div></div>
+              <div class="milestones">
+                <div class="milestone"><span class="milestone-date">Oct 19</span><span><strong>ONWARD-2 · Site activation readiness</strong><small>Internal operational checkpoint · Owner: Maya Chen</small></span><span class="milestone-tag">In 5 days</span></div>
+                <div class="milestone"><span class="milestone-date">Oct 21</span><span><strong>IMPACT-CV · Protocol review complete</strong><small>Internal governance review · Owner: Alex Rivera</small></span><span class="milestone-tag">In 7 days</span></div>
+                <div class="milestone"><span class="milestone-date">Oct 25</span><span><strong>NOVA-REAL · Evidence synthesis review</strong><small>Methods and source review · Owner: Sam Patel</small></span><span class="milestone-tag">In 11 days</span></div>
+                <div class="milestone"><span class="milestone-date">Oct 30</span><span><strong>BRIDGE-01 · Investigator meeting</strong><small>Study operations checkpoint · Owner: Research team</small></span><span class="milestone-tag">In 16 days</span></div>
+              </div>
+            </section>
+            <div class="reg-note"><span aria-hidden="true">ⓘ</span><p><strong>Not a compliance or submission system</strong>Dates and examples are fictional. This prototype does not determine regulatory obligations, provide legal advice, or replace review by qualified regulatory professionals.</p></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div class="modal-backdrop" id="study-modal" hidden>
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-head"><div><h2 id="modal-title">Create a study workspace</h2><p>Add a study to this local demo workspace.</p></div><button class="close-button" type="button" aria-label="Close dialog" data-close-modal>×</button></div>
+        <form id="study-form">
+          <div class="field"><label for="new-study-name">Study name or identifier</label><input id="new-study-name" name="name" type="text" required maxlength="70" placeholder="e.g. HORIZON-01"></div>
+          <div class="field"><label for="new-study-area">Therapeutic area</label><input id="new-study-area" name="area" type="text" required maxlength="50" placeholder="e.g. Immunology"></div>
+          <div class="field"><label for="new-study-phase">Phase or design</label><select id="new-study-phase" name="phase"><option>Phase I</option><option>Phase II</option><option>Phase III</option><option>Observational</option><option>Real-world</option></select></div>
+          <div class="modal-actions"><button class="button" type="button" data-close-modal>Cancel</button><button class="button primary" type="submit">Create study</button></div>
+        </form>
+      </section>
+    </div>
+
+    <script>
+      const navButtons = document.querySelectorAll("[data-view]");
+      const views = document.querySelectorAll(".view");
+      const breadcrumb = document.getElementById("breadcrumb");
+      const modal = document.getElementById("study-modal");
+      const studySearch = document.getElementById("study-search");
+      const evidenceSearch = document.getElementById("evidence-search");
+
+      function showView(name) {
+        views.forEach((view) => { view.hidden = view.id !== `view-${name}`; });
+        document.querySelectorAll(".nav [data-view]").forEach((button) => {
+          const active = button.dataset.view === name;
+          button.classList.toggle("active", active);
+          if (active) button.setAttribute("aria-current", "page");
+          else button.removeAttribute("aria-current");
+        });
+        const activeButton = document.querySelector(`.nav [data-view="${name}"]`);
+        const viewLabels = { overview: "Overview", studies: "Studies", playground: "Model playground", evidence: "Evidence library", regulatory: "Regulatory tracker" };
+        breadcrumb.textContent = viewLabels[name] || "Overview";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      navButtons.forEach((button) => button.addEventListener("click", () => {
+        if (button.dataset.view) showView(button.dataset.view);
+      }));
+
+      document.querySelectorAll("[data-open-modal]").forEach((button) => button.addEventListener("click", () => {
+        modal.hidden = false;
+        document.getElementById("new-study-name").focus();
+      }));
+
+      document.querySelectorAll("[data-close-modal]").forEach((button) => button.addEventListener("click", () => {
+        modal.hidden = true;
+      }));
+
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) modal.hidden = true;
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") modal.hidden = true;
+      });
+
+      document.getElementById("study-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        const name = String(formData.get("name")).trim();
+        const area = String(formData.get("area")).trim();
+        const phase = String(formData.get("phase"));
+        if (!name || !area) return;
+
+        const row = document.createElement("tr");
+        const studyCell = document.createElement("td");
+        const studyName = document.createElement("span");
+        studyName.className = "study-name";
+        const mark = document.createElement("span");
+        mark.className = "study-mark teal";
+        mark.textContent = name.slice(0, 2).toUpperCase();
+        const studyInfo = document.createElement("span");
+        studyInfo.append(document.createTextNode(name));
+        const detail = document.createElement("small");
+        detail.textContent = `${area} · ${phase}`;
+        studyInfo.append(detail);
+        studyName.append(mark, studyInfo);
+        studyCell.append(studyName);
+        row.append(studyCell);
+        [area, phase].forEach((value) => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.append(cell);
+        });
+        const statusCell = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = "badge gray";
+        badge.textContent = "Setup";
+        statusCell.append(badge);
+        row.append(statusCell);
+        const milestoneCell = document.createElement("td");
+        milestoneCell.textContent = "To be planned";
+        row.append(milestoneCell);
+        document.getElementById("studies-table").prepend(row);
+
+        const overviewRow = document.createElement("tr");
+        const overviewCell = document.createElement("td");
+        const overviewName = studyName.cloneNode(true);
+        overviewName.querySelector("small").textContent = `${area} · ${phase}`;
+        overviewCell.append(overviewName);
+        overviewRow.append(overviewCell);
+        const overviewPhase = document.createElement("td");
+        overviewPhase.textContent = phase;
+        const overviewStatus = document.createElement("td");
+        const overviewBadge = document.createElement("span");
+        overviewBadge.className = "badge gray";
+        overviewBadge.textContent = "Setup";
+        overviewStatus.append(overviewBadge);
+        const overviewMilestone = document.createElement("td");
+        overviewMilestone.textContent = "To be planned";
+        overviewRow.append(overviewPhase, overviewStatus, overviewMilestone);
+        document.getElementById("overview-studies").prepend(overviewRow);
+
+        const count = document.getElementById("study-count");
+        const newCount = Number.parseInt(count.textContent, 10) + 1;
+        count.textContent = String(newCount).padStart(2, "0");
+        document.getElementById("active-study-value").firstChild.textContent = `${String(newCount).padStart(2, "0")} `;
+        modal.hidden = true;
+        event.currentTarget.reset();
+        showView("studies");
+      });
+
+      if (studySearch) studySearch.addEventListener("input", () => {
+        const query = studySearch.value.trim().toLowerCase();
+        document.querySelectorAll("#studies-table tr").forEach((row) => {
+          row.hidden = !row.textContent.toLowerCase().includes(query);
+        });
+      });
+
+      if (evidenceSearch) evidenceSearch.addEventListener("input", () => {
+        const query = evidenceSearch.value.trim().toLowerCase();
+        document.querySelectorAll("#evidence-grid .evidence-card").forEach((card) => {
+          card.hidden = !card.textContent.toLowerCase().includes(query);
+        });
+      });
+
+      const promptInput = document.getElementById("prompt-input");
+      const chatStream = document.getElementById("chat-stream");
+
+      function runPrompt(prompt) {
+        const userMessage = document.createElement("div");
+        userMessage.className = "chat-message user";
+        const userLabel = document.createElement("small");
+        userLabel.textContent = "YOU";
+        const userText = document.createElement("p");
+        userText.textContent = prompt;
+        userMessage.append(userLabel, userText);
+
+        const assistantMessage = document.createElement("div");
+        assistantMessage.className = "chat-message";
+        const assistantLabel = document.createElement("small");
+        assistantLabel.textContent = "MERIDIAN COPILOT · SAMPLE";
+        const assistantText = document.createElement("p");
+        assistantText.textContent = "This is a demonstration response, not an AI-generated analysis. A connected, validated system could help organize relevant study context and source material for this question. Review primary sources and consult qualified research or regulatory professionals before acting.";
+        assistantMessage.append(assistantLabel, assistantText);
+        chatStream.append(userMessage, assistantMessage);
+        assistantMessage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      document.getElementById("prompt-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const prompt = promptInput.value.trim();
+        if (!prompt) {
+          promptInput.focus();
+          return;
+        }
+        runPrompt(prompt);
+        promptInput.value = "";
+      });
+
+      document.querySelectorAll("[data-prompt]").forEach((button) => button.addEventListener("click", () => {
+        showView("playground");
+        promptInput.value = button.dataset.prompt;
+        promptInput.focus();
+      }));
+
+      document.getElementById("temperature").addEventListener("input", (event) => {
+        document.getElementById("temperature-value").textContent = (Number(event.target.value) / 10).toFixed(1);
+      });
+
+      document.getElementById("source-filter").addEventListener("click", (event) => {
+        const cards = [...document.querySelectorAll("#evidence-grid .evidence-card")];
+        const showingGuidance = event.currentTarget.dataset.filter === "guidance";
+        cards.forEach((card) => { card.hidden = showingGuidance && !card.textContent.includes("Guidance"); });
+        event.currentTarget.dataset.filter = showingGuidance ? "all" : "guidance";
+        event.currentTarget.textContent = showingGuidance ? "All source types ▾" : "Guidance only · Reset";
+      });
+    </script>
+  </body>
+</html>
